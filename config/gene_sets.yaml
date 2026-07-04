@@ -1,0 +1,57 @@
+ppns_seed_markers:
+  endothelial_activation:
+    - ICAM1
+    - VCAM1
+    - SELE
+    - KDR
+    - VWF
+  endothelial_glycolysis_endmt:
+    - HIF1A
+    - SLC2A1
+    - HK2
+    - LDHA
+    - VIM
+    - FN1
+  smooth_muscle_contractile:
+    - ACTA2
+    - MYH11
+    - TAGLN
+    - CNN1
+  smooth_muscle_synthetic_proliferative:
+    - COL1A1
+    - COL3A1
+    - FN1
+    - MKI67
+    - TOP2A
+    - POSTN
+  fibroblast_ecm:
+    - COL1A1
+    - COL3A1
+    - COL5A1
+    - DCN
+    - LUM
+    - THBS1
+  inflammatory_remodeling_macrophage:
+    - C1QA
+    - C1QB
+    - CD68
+    - CD163
+    - IL1B
+    - TNF
+    - CCL2
+    - CXCL8
+    - SPP1
+    - MMP9
+  candidate_ligands_receptors:
+    - SPP1
+    - MIF
+    - IL1B
+    - TNF
+    - TGFB1
+    - CXCL12
+    - CD44
+    - CD74
+    - TGFBR1
+    - TGFBR2
+    - PDGFRB
+    - CXCR4

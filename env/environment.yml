@@ -1,0 +1,24 @@
+name: pah-human-niche
+channels:
+  - conda-forge
+  - bioconda
+  - defaults
+dependencies:
+  - python=3.11
+  - pip
+  - numpy
+  - pandas
+  - scipy
+  - matplotlib
+  - seaborn
+  - scikit-learn
+  - scanpy
+  - anndata
+  - harmonypy
+  - pyyaml
+  - openpyxl
+  - pip:
+      - scvelo
+      - cell2location
+      - squidpy
+      - tangram-sc

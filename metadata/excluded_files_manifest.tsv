@@ -1,0 +1,5 @@
+path_or_pattern	reason
+data/	raw and processed data are downloaded or manually supplied
+results/	generated tables, figures, logs and objects
+external_tools/	local helper tools are not redistributed
+*.rds/*.h5ad/*.mtx/*.gz	large single-cell and matrix objects

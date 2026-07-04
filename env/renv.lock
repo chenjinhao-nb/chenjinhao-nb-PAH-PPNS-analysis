@@ -1,0 +1,16 @@
+{
+  "R": {
+    "Version": "4.4.x",
+    "Repositories": [
+      {
+        "Name": "CRAN",
+        "URL": "https://cloud.r-project.org"
+      },
+      {
+        "Name": "Bioconductor",
+        "URL": "https://bioconductor.org/packages/release/bioc"
+      }
+    ]
+  },
+  "Packages": {}
+}

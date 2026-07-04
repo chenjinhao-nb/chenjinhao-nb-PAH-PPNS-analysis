@@ -1,0 +1,323 @@
+project:
+  title: "Human multi-omics dissection of perivascular pathological niche evolution and reversible target prioritization in pulmonary arterial hypertension"
+  short_name: "PAH_human_perivascular_niche"
+  seed: 20260606
+
+paths:
+  raw_data: "data/raw"
+  processed_data: "data/processed"
+  metadata: "data/metadata"
+  gene_sets: "data/gene_sets"
+  tables: "results/tables"
+  figures: "results/figures"
+  objects: "results/objects"
+  logs: "results/logs"
+  methods_text: "manuscript_outputs/methods_text"
+  result_summary_tables: "manuscript_outputs/result_summary_tables"
+  figure_legends: "manuscript_outputs/figure_legends"
+
+metadata_rules:
+  allowed_organisms:
+    - "Homo sapiens"
+    - "human"
+  preferred_sources:
+    - "lung"
+    - "lung tissue"
+    - "lung explant"
+    - "pulmonary artery"
+    - "pulmonary arterial"
+    - "pulmonary vascular"
+    - "pulmonary trunk"
+  disease_terms:
+    - "PAH"
+    - "IPAH"
+    - "pulmonary arterial hypertension"
+    - "pulmonary hypertension"
+    - "PH"
+  control_terms:
+    - "control"
+    - "healthy"
+    - "donor"
+    - "unused donor"
+    - "non-PH"
+    - "non pulmonary hypertension"
+
+analysis:
+  deg_adj_p: 0.05
+  deg_logfc_default: 0.5
+  deg_logfc_small_n: 0.3
+  min_bulk_discovery: 1
+  min_bulk_validation: 1
+  min_single_cell: 1
+  top_heatmap_genes: 50
+  wgcna_top_variable_genes: 5000
+
+dataset_requirements:
+  bulk_discovery_min_datasets: 1
+  bulk_validation_min_datasets: 1
+  bulk_discovery_min_PAH_samples: 8
+  bulk_discovery_min_control_samples: 8
+
+scRNA_dataset_requirements:
+  primary_atlas_min_PAH_samples: 3
+  primary_atlas_min_control_samples: 3
+  lung_or_vascular_scRNA_total_min_PAH_samples: 6
+  lung_or_vascular_scRNA_total_min_control_samples: 6
+  immune_validation_min_PAH_samples: 3
+  immune_validation_min_control_samples: 3
+  allow_PBMC_only_for_primary_atlas: false
+  allow_mixed_organism_without_filtering: false
+
+ppns_model:
+  min_signature_genes: 5
+  max_signature_genes: 20
+  fallback_signature_genes: 15
+  lasso_min_samples_for_5fold: 20
+  lasso_min_samples_for_3fold: 8
+  rf_ntree_default: 1000
+  rf_ntree_small_n: 300
+  svm_rfe_max_features: 300
+  svm_rfe_feature_sizes:
+    - 5
+    - 10
+    - 15
+    - 20
+    - 30
+    - 50
+  xgboost_max_rounds: 300
+  xgboost_early_stopping_rounds: 20
+  xgboost_test_fraction: 0.3
+  boruta_max_features: 300
+  boruta_max_runs: 200
+  candidate_high_source_count: 3
+  candidate_medium_source_count: 2
+  final_min_model_count: 2
+
+external_validation:
+  expression_matrix: ""
+  metadata: ""
+
+scRNA:
+  raw_dir: "data/raw/scRNA"
+  processed_dir: "data/processed/scRNA"
+  object_dir: "results/objects"
+  table_dir: "results/tables"
+  figure_dir: "results/figures"
+  log_dir: "results/logs"
+  metadata_file: "results/tables/dataset_inventory.xlsx"
+  scRNA_dataset_table: "results/tables/scRNA_dataset_list.csv"
+  default_assay: "RNA"
+  integration_method: "Harmony"
+  qc:
+    min_features: 200
+    max_features: 6000
+    max_percent_mt: 15
+    relaxed_max_percent_mt: 20
+    min_cells_per_gene: 3
+    min_cells_after_qc: 100
+  clustering:
+    dims:
+      start: 1
+      end: 30
+    resolution: 0.5
+    nfeatures: 3000
+  doublet:
+    method: "scDblFinder"
+    expected_doublet_rate: 0.075
+  ppns:
+    signature_file: "results/tables/PPNS_signature_final.csv"
+    high_quantile: 0.75
+    scoring_methods:
+      - "UCell"
+      - "AUCell"
+      - "AddModuleScore"
+  seed: 20260606
+
+subcluster:
+  input_object_priority:
+    - "results/objects/STEP5_primary_scRNA_atlas.rds"
+    - "results/objects/scRNA_integrated_lung_vascular_PAH_atlas_annotated.rds"
+    - "results/objects/scRNA_PPNS_scored_seurat.rds"
+    - "results/objects/scRNA_annotated_seurat.rds"
+  output_object_dir: "results/objects"
+  table_dir: "results/tables"
+  figure_dir: "results/figures"
+  log_dir: "results/logs"
+  min_cells_per_major_type: 100
+  min_cells_per_group_for_stat: 3
+  integration_method: "Harmony"
+  default_assay: "RNA"
+  clustering:
+    dims:
+      start: 1
+      end: 20
+    resolution: 0.4
+    nfeatures: 2000
+  DEG:
+    min_pct: 0.10
+    logfc_threshold: 0.25
+    test_use: "wilcox"
+    adjusted_p_cutoff: 0.05
+  GSEA:
+    organism: "Homo sapiens"
+    gene_sets:
+      - "GO_BP"
+      - "KEGG"
+      - "Reactome"
+      - "Hallmark"
+  ppns_column_priority:
+    - "PPNS_UCell"
+    - "PPNS_AUCell"
+    - "PPNS_AddModuleScore"
+  seed: 20260606
+
+trajectory:
+  input_objects:
+    EC: "results/objects/EC_subcluster.rds"
+    SMC: "results/objects/SMC_subcluster.rds"
+    Macrophage: "results/objects/Macrophage_subcluster.rds"
+  output_object_dir: "results/objects"
+  table_dir: "results/tables"
+  figure_dir: "results/figures"
+  log_dir: "results/logs"
+  min_cells_for_trajectory: 200
+  min_cells_per_state: 30
+  monocle3:
+    reduction_method: "UMAP"
+    preprocess_num_dim: 30
+    root_selection_method: "subtype_marker_based"
+  slingshot:
+    use_reduction: "UMAP"
+  ppns_column_priority:
+    - "PPNS_UCell"
+    - "PPNS_AUCell"
+    - "PPNS_AddModuleScore"
+    - "PPNS_active"
+  smooth_curve_method: "loess"
+  key_genes:
+    EC:
+      - PECAM1
+      - VWF
+      - KDR
+      - ICAM1
+      - VCAM1
+      - SELE
+      - HIF1A
+      - SLC2A1
+      - HK2
+      - LDHA
+      - VIM
+      - FN1
+      - COL1A1
+      - TAGLN
+    SMC:
+      - MYH11
+      - ACTA2
+      - TAGLN
+      - CNN1
+      - COL1A1
+      - COL3A1
+      - FN1
+      - MKI67
+      - TOP2A
+      - PCNA
+      - POSTN
+      - THBS1
+    Macrophage:
+      - S100A8
+      - S100A9
+      - FCN1
+      - LST1
+      - IL1B
+      - TNF
+      - CCL2
+      - CXCL8
+      - SPP1
+      - LGALS3
+      - MMP9
+      - TGFB1
+  seed: 20260606
+
+communication:
+  input_objects:
+    main_scRNA: "results/objects/scRNA_PPNS_scored_seurat.rds"
+    annotated_scRNA: "results/objects/scRNA_annotated_seurat.rds"
+    EC: "results/objects/EC_subcluster.rds"
+    SMC: "results/objects/SMC_subcluster.rds"
+    Fibroblast: "results/objects/Fibroblast_subcluster.rds"
+    Macrophage: "results/objects/Macrophage_subcluster.rds"
+  input_tables:
+    ppns_signature: "results/tables/PPNS_signature_final.csv"
+    subtype_DEG: "results/tables/subtype_DEG_significant.csv"
+    trajectory_genes_EC: "results/tables/EC_genes_along_pseudotime.csv"
+    trajectory_genes_SMC: "results/tables/SMC_genes_along_pseudotime.csv"
+    trajectory_genes_Macrophage: "results/tables/Macrophage_genes_along_pseudotime.csv"
+  output_object_dir: "results/objects"
+  table_dir: "results/tables"
+  figure_dir: "results/figures"
+  log_dir: "results/logs"
+  group_column_priority:
+    - "group"
+    - "disease_status"
+    - "condition"
+  subtype_column_priority:
+    - "pathological_subtype"
+    - "subtype"
+    - "cell_subtype"
+    - "celltype"
+    - "cell_type"
+    - "major_celltype"
+  ppns_column_priority:
+    - "PPNS_UCell"
+    - "PPNS_AUCell"
+    - "PPNS_AddModuleScore"
+  min_cells_per_communication_group: 30
+  min_cells_per_subtype: 30
+  min_samples_per_group_for_stat: 3
+  disease_groups:
+    - "PAH"
+    - "IPAH"
+    - "PH"
+  control_groups:
+    - "Control"
+  priority_senders:
+    - "Inflammatory macrophage"
+    - "SPP1 macrophage"
+    - "MIF macrophage"
+    - "Remodeling macrophage"
+    - "ECM-high fibroblast"
+    - "Inflammatory fibroblast"
+    - "Activated EC"
+  priority_receivers:
+    - "Activated EC"
+    - "EndMT-like EC"
+    - "Glycolytic EC"
+    - "Proliferative SMC"
+    - "Synthetic SMC"
+    - "ECM-producing SMC"
+    - "ECM-high fibroblast"
+  priority_pathways:
+    - "SPP1"
+    - "MIF"
+    - "IL1"
+    - "TNF"
+    - "CCL"
+    - "CXCL"
+    - "TGFB"
+    - "PDGF"
+    - "VEGF"
+    - "ANGPT"
+    - "NOTCH"
+    - "WNT"
+    - "COLLAGEN"
+    - "LAMININ"
+    - "COMPLEMENT"
+    - "GALECTIN"
+  nichenet:
+    top_ligands_n: 30
+    top_targets_n: 200
+    sender_expression_pct_cutoff: 0.10
+    receiver_expression_pct_cutoff: 0.10
+    ligand_activity_metric: "aupr_corrected"
+  seed: 20260606
+
